@@ -1,6 +1,6 @@
 .service-carousel-frame{display:contents}
 .service-carousel-arrow{display:none}
-@media (min-width:768px) and (max-width:1700px){
+@media (max-width:1700px){
  .service-carousel-frame{display:block;position:relative}
  .service-carousel-arrow{position:absolute;top:var(--service-arrow-top,0px);transform:translateY(-50%);display:grid;place-items:center;width:clamp(28px,3.25vw,42px);aspect-ratio:1;padding:0;border:1px solid var(--navy);border-radius:50%;background:var(--navy);color:white;cursor:pointer}
  .service-carousel-previous{right:calc(100% + 2px)}
@@ -11,3 +11,30 @@
 }
 
 .service-carousel-arrow svg{display:block;width:55%;height:55%;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+.service-carousel-scrollbar{display:none}
+@media (max-width:1700px){
+ #full-photo-layout .section:has(.service-carousel-frame){padding-block:clamp(14px,2vh,26px)!important}
+ #full-photo-layout .service-carousel-frame .service-carousel{padding:4px 0!important;overflow-x:auto!important;scroll-behavior:auto!important;scrollbar-width:auto!important}
+ #full-photo-layout .service-carousel-frame .service-carousel::-webkit-scrollbar{display:block!important;height:12px}
+ #full-photo-layout .service-carousel-frame .service-carousel::-webkit-scrollbar-thumb{background:#8a9da9;border-radius:8px}
+ #full-photo-layout .service-carousel-frame .service-carousel::-webkit-scrollbar-track{background:#e8edf0;border-radius:8px}
+ #full-photo-layout .service-carousel-frame .carousel-track{width:max-content!important;gap:12px!important}
+ #full-photo-layout .service-carousel-frame .service-card{flex:0 0 var(--service-card-width, 300px)!important;width:var(--service-card-width, 300px)!important;min-width:0!important;max-width:none!important}
+ #full-photo-layout .service-carousel-frame .card-body{padding:12px 14px!important;min-height:0!important}
+ #full-photo-layout .service-carousel-frame .card-body h3{font-size:clamp(19px,2vw,25px)!important;line-height:1.2!important;margin:0 0 6px!important}
+ #full-photo-layout .service-carousel-frame .card-body p{font-size:16px!important;line-height:1.45!important;margin:0 0 8px!important}
+ #full-photo-layout .service-carousel-frame .card-body .text-link{font-size:16px!important;line-height:1.4!important;margin:0!important}
+ #full-photo-layout .service-carousel-frame .slide-collage{flex:none}
+ #full-photo-layout .service-carousel-frame + .mobile-card-nav{display:none!important}
+ .service-carousel-frame[data-overlay-scrollbar] .service-carousel-scrollbar{display:block;width:100%;height:13px;margin:2px 0 0;accent-color:var(--navy);cursor:pointer}
+}
+@media (max-width:767px){
+ .service-carousel-frame{margin-inline:18px}
+ #full-photo-layout .service-carousel-frame .service-carousel{scroll-snap-type:x mandatory!important}
+ #full-photo-layout .service-carousel-frame .service-card{scroll-snap-align:start!important}
+}
+
+@media (max-width:767px){
+ #full-photo-layout .service-carousel-frame[data-scrollbar-active] .service-carousel{scroll-snap-type:none!important}
+}

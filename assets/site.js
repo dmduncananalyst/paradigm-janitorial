@@ -155,31 +155,7 @@
   function initializeMobileCardCarousels() {
     if (!mobileCardMode.matches) return;
     document.querySelectorAll(mobileCarouselSelectors.join(',')).forEach(setupMobileCardCarousel);
-    document.querySelectorAll('.service-carousel').forEach(carousel => {
-      if (carousel.dataset.mobileNavReady === 'true') return;
-      carousel.dataset.mobileNavReady = 'true';
-      const cards = [...carousel.querySelectorAll('.service-card')];
-      if (cards.length < 2) return;
-      const nav = carousel.nextElementSibling?.classList.contains('mobile-card-nav') ? carousel.nextElementSibling : document.createElement('div');
-      nav.className = 'mobile-card-nav';
-      nav.innerHTML = `<button type="button" class="mobile-card-prev" aria-label="Previous service">←</button><span class="mobile-card-count" aria-live="polite">1 of ${cards.length}</span><button type="button" class="mobile-card-next" aria-label="Next service">→</button>`;
-      carousel.insertAdjacentElement('afterend', nav);
-      const count = nav.querySelector('.mobile-card-count');
-      const go = direction => {
-        const index = Math.round(carousel.scrollLeft / Math.max(carousel.clientWidth, 1));
-        const next = Math.max(0, Math.min(cards.length - 1, index + direction));
-        carousel.scrollTo({left: next * carousel.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth'});
-      };
-      nav.querySelector('.mobile-card-prev').addEventListener('click', () => go(-1));
-      nav.querySelector('.mobile-card-next').addEventListener('click', () => go(1));
-      const update = () => {
-        const index = Math.max(0, Math.min(cards.length - 1, Math.round(carousel.scrollLeft / Math.max(carousel.clientWidth, 1))));
-        count.textContent = `${index + 1} of ${cards.length}`;
-      };
-      carousel.addEventListener('scroll', () => requestAnimationFrame(update), {passive:true});
-      window.addEventListener('resize', update);
-      update();
-    });
+
   }
   initializeMobileCardCarousels();
   mobileCardMode.addEventListener('change', initializeMobileCardCarousels);
@@ -250,10 +226,49 @@
       };
       const previous = makeArrow('previous', 'Previous service', '15 5 8 12 15 19');
       const next = makeArrow('next', 'Next service', '9 5 16 12 9 19');
+      const compact = matchMedia('(max-width:1700px)');
+      const scrollbar = document.createElement('input');
+      scrollbar.className = 'service-carousel-scrollbar';
+      scrollbar.type = 'range';
+      scrollbar.min = '0';
+      scrollbar.setAttribute('aria-label', 'Scroll through services');
+      frame.append(scrollbar);
+      const images = [...track.querySelectorAll('img')];
+      let originalImageStyles;
+      const header = document.querySelector('.site-header');
+      const sizeCards = () => {
+        if (!compact.matches) {
+          if (!originalImageStyles) return;
+          images.forEach((image, i) => {
+            if (originalImageStyles[i] === null) image.removeAttribute('style');
+            else image.setAttribute('style', originalImageStyles[i]);
+          });
+          originalImageStyles = undefined;
+          return;
+        }
+        originalImageStyles ??= images.map(image => image.getAttribute('style'));
+        const cardWidth = Math.min(560, carousel.clientWidth);
+        frame.style.setProperty('--service-card-width', cardWidth + 'px');
+        const tallestBody = Math.max(...cards.map(card => card.querySelector('.card-body').getBoundingClientRect().height));
+        const viewportHeight = window.visualViewport?.height || window.innerHeight;
+        const freeHeight = viewportHeight - (header?.getBoundingClientRect().height || 0);
+        const photoRatio = cards[0].querySelector('.slide-collage') ? 0.4 : 0.75;
+        const photoHeight = Math.max(88, Math.min(Math.floor(cardWidth * photoRatio), Math.floor(freeHeight - tallestBody - 48)));
+        for (const image of images) {
+          image.style.setProperty('height', photoHeight + 'px', 'important');
+          image.style.setProperty('object-fit', 'contain', 'important');
+        }
+        frame.toggleAttribute('data-overlay-scrollbar', carousel.offsetHeight - carousel.clientHeight < 4);
+      };
+      scrollbar.addEventListener('focus', () => frame.setAttribute('data-scrollbar-active', ''));
+      scrollbar.addEventListener('blur', () => frame.removeAttribute('data-scrollbar-active'));
+      scrollbar.addEventListener('input', () => { carousel.scrollLeft = Number(scrollbar.value); });
       const maximum = () => carousel.scrollWidth - carousel.clientWidth;
       const updateArrows = () => {
         previous.disabled = carousel.scrollLeft <= 1;
         next.disabled = carousel.scrollLeft >= maximum() - 1;
+        scrollbar.max = String(maximum());
+        scrollbar.value = String(carousel.scrollLeft);
       };
       const move = direction => {
         const limit = maximum();
@@ -270,6 +285,7 @@
       carousel.addEventListener('scroll', updateArrows, {passive: true});
       const photo = cards[0].querySelector('.slide-collage, img') || cards[0];
       const resize = new ResizeObserver(() => {
+        sizeCards();
         const photoBox = photo.getBoundingClientRect();
         const arrowTop = photoBox.top - carousel.getBoundingClientRect().top + photoBox.height / 3;
         frame.style.setProperty('--service-arrow-top', arrowTop + 'px');
@@ -277,6 +293,13 @@
       });
       resize.observe(carousel);
       resize.observe(photo);
+      if (header) resize.observe(header);
+      const refit = () => { sizeCards(); updateArrows(); };
+      window.addEventListener('resize', refit);
+      window.visualViewport?.addEventListener('resize', refit);
+      compact.addEventListener('change', refit);
+      document.fonts.ready.then(refit);
+      refit();
       updateArrows();
     }
     carousel.addEventListener('keydown', event => {
