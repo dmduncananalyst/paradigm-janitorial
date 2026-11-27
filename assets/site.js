@@ -232,17 +232,24 @@
       frame.className = 'service-carousel-frame';
       carousel.before(frame);
       frame.append(carousel);
-      const makeArrow = (direction, label, icon) => {
+      const makeArrow = (direction, label, points) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'service-carousel-arrow service-carousel-' + direction;
         button.setAttribute('aria-label', label);
-        button.textContent = icon;
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.setAttribute('focusable', 'false');
+        const chevron = document.createElementNS(svg.namespaceURI, 'polyline');
+        chevron.setAttribute('points', points);
+        svg.append(chevron);
+        button.append(svg);
         frame.append(button);
         return button;
       };
-      const previous = makeArrow('previous', 'Previous service', '?');
-      const next = makeArrow('next', 'Next service', '?');
+      const previous = makeArrow('previous', 'Previous service', '15 5 8 12 15 19');
+      const next = makeArrow('next', 'Next service', '9 5 16 12 9 19');
       const maximum = () => carousel.scrollWidth - carousel.clientWidth;
       const updateArrows = () => {
         previous.disabled = carousel.scrollLeft <= 1;
@@ -261,13 +268,15 @@
       previous.addEventListener('click', () => move(-1));
       next.addEventListener('click', () => move(1));
       carousel.addEventListener('scroll', updateArrows, {passive: true});
+      const photo = cards[0].querySelector('.slide-collage, img') || cards[0];
       const resize = new ResizeObserver(() => {
-        const middle = track.getBoundingClientRect().top - carousel.getBoundingClientRect().top + track.offsetHeight / 2;
-        frame.style.setProperty('--service-card-middle', middle + 'px');
+        const photoBox = photo.getBoundingClientRect();
+        const arrowTop = photoBox.top - carousel.getBoundingClientRect().top + photoBox.height / 3;
+        frame.style.setProperty('--service-arrow-top', arrowTop + 'px');
         updateArrows();
       });
       resize.observe(carousel);
-      resize.observe(track);
+      resize.observe(photo);
       updateArrows();
     }
     carousel.addEventListener('keydown', event => {
