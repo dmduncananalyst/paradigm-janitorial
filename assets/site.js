@@ -1,5 +1,29 @@
 (() => {
   'use strict';
+  const commercialMenu = document.querySelector('.main-nav .nav-panel.commercial-mega:not(.residential-mega):not(.clean-spaces-mega):not(.contact-mega) .commercial-mega-featured');
+  if (commercialMenu && document.currentScript) {
+    const root = new URL('../', document.currentScript.src);
+    const services = [
+      ['commercial-carpet-cleaning', 'Commercial Carpet Cleaning'],
+      ['commercial-deep-cleaning', 'Commercial Deep Cleaning']
+    ];
+    for (const [slug, label] of services) {
+      const card = document.createElement('a');
+      card.className = 'commercial-mega-card';
+      card.href = new URL(`${slug}.html`, root).href;
+      const image = document.createElement('img');
+      image.src = new URL(`assets/images/${slug}-20261127.jpg`, root).href;
+      image.alt = '';
+      image.width = 1536;
+      image.height = 1024;
+      image.decoding = 'async';
+      image.setAttribute('style',commercialMenu.querySelector('img').getAttribute('style')||'');
+      const title = document.createElement('strong');
+      title.textContent = label;
+      card.append(image, title);
+      commercialMenu.append(card);
+    }
+  }
   // Decode the existing menu photographs before a visitor opens a panel.
   // Their eager HTML requests begin during parsing; this does not delay opening.
   document.querySelectorAll('.site-header .nav-panel img').forEach(image => {
@@ -28,6 +52,7 @@
   });
   document.querySelectorAll('.nav-group').forEach(group => {
     const link = group.querySelector(':scope > a');
+    let commercialTabletTap = false;
     const setOpen = open => {
       group.classList.toggle('expanded', open);
       link.setAttribute('aria-expanded', String(open));
@@ -38,13 +63,20 @@
     group.addEventListener('pointerleave', () => {
       if (!compact.matches && !group.contains(document.activeElement)) setOpen(false);
     });
-    group.addEventListener('focusin', () => { if (!compact.matches) setOpen(true); });
+    link.addEventListener('pointerdown', event => {
+      commercialTabletTap = !compact.matches && event.pointerType === 'touch' && link.getAttribute('href')?.endsWith('commercial.html');
+    });
+    group.addEventListener('focusin', () => {
+      if (!compact.matches && !commercialTabletTap) setOpen(true);
+    });
     group.addEventListener('focusout', event => {
       if (!compact.matches && !group.contains(event.relatedTarget)) setOpen(false);
     });
     // On touch screens the first tap reveals the menu; a second tap follows the overview link.
     link.addEventListener('click', event => {
-      if ((compact.matches || window.matchMedia('(hover: none)').matches) && !group.classList.contains('expanded')) {
+      const touch = commercialTabletTap;
+      commercialTabletTap = false;
+      if ((touch || compact.matches || window.matchMedia('(hover: none)').matches) && !group.classList.contains('expanded')) {
         event.preventDefault();
         closeGroups();
         // On mobile, collapsing the previously-open section can leave the nav's
@@ -524,16 +556,31 @@
    const triggerBounds=trigger.getBoundingClientRect();
    const anchorCenter=triggerBounds.left+triggerBounds.width/2;
    const availableWidth=window.innerWidth-48;
-   const columns=Math.min(5,Math.max(1,count),Math.max(1,Math.floor((availableWidth-22)/220)));
-   const width=Math.min(38+columns*204+(columns-1)*16,availableWidth);
+   const columnLimit=Math.min(5,Math.max(1,Math.floor((availableWidth-22)/220)));
+   const columns=Math.min(count||1,columnLimit);
+   const viewportBottom=window.visualViewport
+    ?window.visualViewport.offsetTop+window.visualViewport.height
+    :window.innerHeight;
+   const availableHeight=Math.max(0,viewportBottom-triggerBounds.bottom-12);
+   const photoHeight=Math.max(66,Math.floor((availableHeight-32)/Math.ceil(12/columnLimit))-66);
+   const compact=window.innerWidth<=1440||viewportBottom<=950;
+   const shortViewport=viewportBottom<680;
+   const cardWidth=compact?Math.max(shortViewport?116:130,Math.min(204,Math.floor(photoHeight*1.5))):204;
+   const width=Math.min((compact?26:38)+columns*cardWidth+(columns-1)*(compact?10:16),availableWidth);
    const groupLeft=panel.parentElement.getBoundingClientRect().left;
    const viewportLeft=Math.max(24,Math.min(anchorCenter-width/2,window.innerWidth-width-24));
    panel.style.setProperty('--dropdown-columns',columns);
    panel.style.setProperty('--dropdown-width',width+'px');
    panel.style.setProperty('--dropdown-left',(viewportLeft-groupLeft)+'px');
+   {
+    panel.toggleAttribute('data-compact-service-menu',compact);
+    panel.style.setProperty('--commercial-menu-height',availableHeight+'px');
+    panel.style.setProperty('--service-menu-font-cap',shortViewport?'14px':'17px');
+   }
   });
  };
  placeDropdowns();window.addEventListener('resize',placeDropdowns);
+ window.visualViewport?.addEventListener('resize',placeDropdowns);
  window.addEventListener('pageshow',placeDropdowns);
  document.querySelectorAll('.nav-group').forEach(group=>group.addEventListener('pointerenter',placeDropdowns));
  if(document.fonts)document.fonts.ready.then(placeDropdowns);
