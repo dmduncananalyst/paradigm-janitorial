@@ -225,6 +225,51 @@
   // Service photos move only when the visitor scrolls, swipes, or uses controls.
   document.querySelectorAll('.service-carousel').forEach(carousel => {
     carousel.querySelectorAll('img').forEach(img => { img.draggable = false; });
+    const track = carousel.querySelector('.carousel-track');
+    const cards = [...(track?.children || [])];
+    if (cards.length > 1) {
+      const frame = document.createElement('div');
+      frame.className = 'service-carousel-frame';
+      carousel.before(frame);
+      frame.append(carousel);
+      const makeArrow = (direction, label, icon) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'service-carousel-arrow service-carousel-' + direction;
+        button.setAttribute('aria-label', label);
+        button.textContent = icon;
+        frame.append(button);
+        return button;
+      };
+      const previous = makeArrow('previous', 'Previous service', '?');
+      const next = makeArrow('next', 'Next service', '?');
+      const maximum = () => carousel.scrollWidth - carousel.clientWidth;
+      const updateArrows = () => {
+        previous.disabled = carousel.scrollLeft <= 1;
+        next.disabled = carousel.scrollLeft >= maximum() - 1;
+      };
+      const move = direction => {
+        const limit = maximum();
+        const first = cards[0].getBoundingClientRect().left;
+        const stops = cards.map(card => Math.min(limit, card.getBoundingClientRect().left - first));
+        const position = carousel.scrollLeft;
+        const target = direction > 0
+          ? stops.find(stop => stop > position + 1) ?? limit
+          : stops.findLast(stop => stop < position - 1) ?? 0;
+        carousel.scrollTo({left: target, behavior: reducedMotion.matches ? 'auto' : 'smooth'});
+      };
+      previous.addEventListener('click', () => move(-1));
+      next.addEventListener('click', () => move(1));
+      carousel.addEventListener('scroll', updateArrows, {passive: true});
+      const resize = new ResizeObserver(() => {
+        const middle = track.getBoundingClientRect().top - carousel.getBoundingClientRect().top + track.offsetHeight / 2;
+        frame.style.setProperty('--service-card-middle', middle + 'px');
+        updateArrows();
+      });
+      resize.observe(carousel);
+      resize.observe(track);
+      updateArrows();
+    }
     carousel.addEventListener('keydown', event => {
       if (event.target !== carousel) return;
       if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {

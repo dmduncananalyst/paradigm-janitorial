@@ -1,0 +1,11 @@
+.service-carousel-frame{display:contents}
+.service-carousel-arrow{display:none}
+@media (min-width:768px) and (max-width:1700px){
+ .service-carousel-frame{display:block;position:relative}
+ .service-carousel-arrow{position:absolute;top:var(--service-card-middle,50%);transform:translateY(-50%);display:grid;place-items:center;width:clamp(28px,3.25vw,42px);aspect-ratio:1;padding:0;border:1px solid var(--navy);border-radius:50%;background:var(--navy);color:white;font:700 26px/1 Arial,sans-serif;cursor:pointer}
+ .service-carousel-previous{right:calc(100% + 2px)}
+ .service-carousel-next{left:calc(100% + 2px)}
+ .service-carousel-arrow:not(:disabled):hover{background:#50682f}
+ .service-carousel-arrow:focus-visible{outline:2px solid var(--navy);outline-offset:1px}
+ .service-carousel-arrow:disabled{opacity:.4;cursor:default}
+}
