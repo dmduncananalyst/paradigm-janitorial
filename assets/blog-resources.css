@@ -1,0 +1,28 @@
+/* Match the established Resources treatment across article templates. */
+main :is(.blog-references, .blog-sources) {
+  margin-block-start: 42px;
+  padding-block-start: 24px;
+  border-block-start: 1px solid #d7dee5;
+}
+main :is(.blog-references, .blog-sources) > h2 {
+  margin: 0 0 14px;
+  color: #07345c;
+  font-size: 1.35rem;
+}
+main :is(.blog-references, .blog-sources) > ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+main :is(.blog-references, .blog-sources) li {
+  margin-block: 8px;
+  line-height: 1.5;
+}
+main :is(.blog-references, .blog-sources) a {
+  color: #07345c;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+main :is(.blog-references, .blog-sources) a:is(:hover, :focus-visible) {
+  color: #58782d;
+}
