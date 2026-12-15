@@ -27,8 +27,8 @@ foreach($spec in $specs){
   }else{$parts.Add(@{tag=$tag;text=$b.text;page=$b.page})}
  }
  $imagePath='assets/images/blog-previews/'+$spec.photo
- Copy-Item -LiteralPath (Join-Path 'C:\Users\Owner\OneDrive\Desktop' $spec.photo) -Destination (Join-Path $root $imagePath)
- $sourceHash=(Get-FileHash -LiteralPath (Join-Path 'C:\Users\Owner\OneDrive\Desktop' $spec.photo)).Hash
+ Copy-Item -LiteralPath (Join-Path (Join-Path $env:USERPROFILE 'OneDrive/Desktop') $spec.photo) -Destination (Join-Path $root $imagePath)
+ $sourceHash=(Get-FileHash -LiteralPath (Join-Path (Join-Path $env:USERPROFILE 'OneDrive/Desktop') $spec.photo)).Hash
  if((Get-FileHash -LiteralPath $imagePath).Hash -ne $sourceHash){throw 'Photo mismatch'}
  $img='<img src="'+(E $imagePath)+'" alt="'+(E $spec.alt)+'" width="1536" height="1024" loading="eager" decoding="sync" fetchpriority="high" style="display:block;width:100% !important;height:auto !important;max-height:none !important;aspect-ratio:3/2 !important;object-fit:contain !important;"/>'
  $article='<article class="blog-article"><header class="blog-article-header"><time class="blog-date" datetime="2026-10-21">October 21, 2026</time><h1>'+(E $title)+'</h1><p class="blog-lead">'+(E $parts[0].text)+'</p></header>'+$img.Replace('<img ','<img class="blog-featured-image" ')+'<div class="blog-body">'

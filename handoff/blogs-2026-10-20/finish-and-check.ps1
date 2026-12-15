@@ -43,7 +43,7 @@ foreach($entry in $manifest){
     if(!$page.Contains('<title>'+[Net.WebUtility]::HtmlEncode($entry.title)+' | Paradigm Janitorial</title>')){throw 'SEO title mismatch'}
     if(!$page.Contains('content="'+[Net.WebUtility]::HtmlEncode($entry.description)+'" name="description"')){throw 'Meta description mismatch'}
     $img=[Drawing.Image]::FromFile((Join-Path $root $entry.image));if($img.Width -ne 1536 -or $img.Height -ne 1024){throw 'Image dimensions'};$img.Dispose()
-    if((Get-FileHash (Join-Path $root $entry.image)).Hash -ne (Get-FileHash (Join-Path 'C:\Users\Owner\Downloads' $entry.attachment)).Hash){throw 'Image modified'}
+    if((Get-FileHash (Join-Path $root $entry.image)).Hash -ne (Get-FileHash (Join-Path (Join-Path $env:USERPROFILE 'Downloads') $entry.attachment)).Hash){throw 'Image modified'}
     $card=[regex]::Match($index,'(?s)<article class="blog-card"><a href="'+[regex]::Escape($entry.slug)+'">.*?</article>').Value
     if(!$card.Contains('src="'+$entry.image+'"') -or !$main.Contains('src="'+$entry.image+'"') -or !$card.Contains('aspect-ratio:3/2') -or !$main.Contains('object-fit:contain')){throw 'Image card/article mismatch'}
     foreach($pattern in @('(?s)<style id="site-initial-layout">.*?</style>','(?s)<header class="site-header">.*?</header>','(?s)<footer class="footer">.*?</footer>')){if([regex]::Match($page,$pattern).Value -cne [regex]::Match((Read 'blog-warehouse-break-room-cleaning-2026.html'),$pattern).Value){throw 'Template mismatch'}}

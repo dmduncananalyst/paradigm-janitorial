@@ -4,7 +4,7 @@ $utf8 = New-Object Text.UTF8Encoding($false)
 function Read($path) { [IO.File]::ReadAllText((Join-Path $root $path), [Text.Encoding]::UTF8) }
 function Save-File($path, $value) { [IO.File]::WriteAllText((Join-Path $root $path), $value, $utf8) }
 function Escape($value) { [Net.WebUtility]::HtmlEncode($value) }
-$source = [IO.File]::ReadAllText('C:\Users\Owner\Downloads\paradigm_janitorial_blogs_with_photo_assignments.md').Replace("`r`n", "`n")
+$source = [IO.File]::ReadAllText((Join-Path $env:USERPROFILE 'Downloads/paradigm_janitorial_blogs_with_photo_assignments.md')).Replace("`r`n", "`n")
 $sections = [regex]::Matches($source, '(?ms)^# (?!Paradigm)([^\n]+)\n(.*?)(?=^# |\z)')
 if ($sections.Count -ne 3) { throw 'Expected three articles' }
 $attachments = @('Modern Auto Shop Waiting Lounge.png','Modern Law Office Conference Room.png','Modern Physical Therapy Clinic Interior.png')
@@ -40,8 +40,8 @@ for ($i=0; $i -lt 3; $i++) {
     if ($sources) { $body += '</section>' }
     $body = $body.Replace('Los Angeles County','<a href="los-angeles-county.html">Los Angeles County</a>').Replace('San Bernardino County','<a href="san-bernardino-county.html">San Bernardino County</a>').Replace('Paradigm Janitorial',('<a href="'+$services[$i]+'">Paradigm Janitorial</a>'))
     $image = 'assets/images/blog-previews/' + $photo
-    $attachmentPath = Join-Path 'C:\Users\Owner\OneDrive\Desktop' $attachments[$i]
-    if (!(Test-Path -LiteralPath $attachmentPath)) { $attachmentPath = Join-Path 'C:\Users\Owner\Downloads' $attachments[$i] }
+    $attachmentPath = Join-Path (Join-Path $env:USERPROFILE 'OneDrive/Desktop') $attachments[$i]
+    if (!(Test-Path -LiteralPath $attachmentPath)) { $attachmentPath = Join-Path (Join-Path $env:USERPROFILE 'Downloads') $attachments[$i] }
     Copy-Item -LiteralPath $attachmentPath -Destination (Join-Path $root $image)
     $oldSchema = [regex]::Match($template,$schemaPattern).Groups[1].Value | ConvertFrom-Json
     $post = $oldSchema.'@graph' | Where-Object { $_.'@type' -eq 'BlogPosting' }

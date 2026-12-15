@@ -9,7 +9,7 @@ if(Test-Path (Join-Path $root $data.slug)){throw 'Article already exists; refusi
 foreach($file in Get-ChildItem (Join-Path $root 'blog*.html')){if((Read $file.Name).Contains((E $data.title))){throw 'Duplicate title already exists'}}
 $baseline=@(Get-ChildItem (Join-Path $root '*.html') | ForEach-Object {@{file=$_.Name;hash=(Get-FileHash $_.FullName).Hash}})
 Save 'handoff/office-frequency-2026-10-20/baseline.json' ($baseline | ConvertTo-Json)
-$source='C:\Users\Owner\OneDrive\Desktop\Professional Office Cleaning Team.png'
+$source=(Join-Path $env:USERPROFILE 'OneDrive/Desktop/Professional Office Cleaning Team.png')
 Copy-Item -LiteralPath $source -Destination (Join-Path $root $data.image)
 Add-Type -AssemblyName System.Drawing
 $image=[Drawing.Image]::FromFile((Join-Path $root $data.image));$width=$image.Width;$height=$image.Height;$image.Dispose()

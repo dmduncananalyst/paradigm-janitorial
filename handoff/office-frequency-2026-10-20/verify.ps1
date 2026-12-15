@@ -12,7 +12,7 @@ $expected=($data.sections | ForEach-Object {$_.heading; $_.paragraphs}) -join ' 
 Assert ((Plain $body) -ceq $expected) 'Article text differs from supplied content'
 Assert ([regex]::Matches($body,'<h2>').Count -eq 5) 'Expected all five headings'
 foreach($ref in $data.references){Assert ($page.Contains($ref.url) -and (Plain $page).Contains($ref.title) -and (Plain $page).Contains($ref.description)) 'Missing source content'}
-Assert ((Get-FileHash (Join-Path $root $data.image)).Hash -eq (Get-FileHash 'C:\Users\Owner\OneDrive\Desktop\Professional Office Cleaning Team.png').Hash) 'Image bytes changed'
+Assert ((Get-FileHash (Join-Path $root $data.image)).Hash -eq (Get-FileHash (Join-Path $env:USERPROFILE 'OneDrive/Desktop/Professional Office Cleaning Team.png')).Hash) 'Image bytes changed'
 Assert ($body.Contains('href="office-cleaning.html"') -and $body.Contains('href="commercial.html"')) 'Missing required service links'
 $main=[regex]::Match($page,'(?s)<main.*?</main>').Value
 Assert (!(Plain $main).Contains('Developer instructions')) 'Developer notes leaked'
