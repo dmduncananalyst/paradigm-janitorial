@@ -151,3 +151,162 @@
     text-align: center;
   }
 }
+
+/* Keep the service heading contrast without a wide halo around the letters. */
+#full-photo-layout .page-hero:not(.home-page-hero) .hero-copy h1 {
+  text-shadow:0 1px 0 rgba(0,0,0,.65);
+  letter-spacing:normal;
+  overflow:visible;
+}
+/* Keep the smaller location line independent of heading tracking. */
+#full-photo-layout .hero-copy h1 .hero-location {
+  letter-spacing:normal;
+}
+#full-photo-layout,
+#full-photo-layout :is(input,textarea,select,button) {
+  font-family:"Segoe UI",system-ui,sans-serif;
+  text-rendering:auto;
+  font-kerning:normal;
+}
+/* Narrow tablet navigation keeps multiword links within the header. */
+@media (min-width:601px) and (max-width:740px) {
+  #full-photo-layout .site-header .main-nav {column-gap:6px!important}
+  #full-photo-layout .site-header .main-nav > .nav-group {
+    flex:0 1 auto!important;
+    min-width:min-content!important;
+  }
+  #full-photo-layout .site-header .main-nav > a:not(.mobile-menu-phone),
+  #full-photo-layout .site-header .main-nav > .nav-group > a {
+    flex:0 1 auto!important;
+    min-width:min-content!important;
+    white-space:normal!important;
+    text-align:center;
+    line-height:1.15;
+    height:auto!important;
+  }
+}
+
+/* Cap paired 4:3 description photos at the apartment gallery's 360px height. */
+@media (min-width:601px) {
+  #full-photo-layout .section.compact > .media-band:not(.apartment-service-photos) {
+    grid-template-columns:repeat(2,minmax(0,480px));
+  }
+}
+
+/* Keep the pair on smaller screens and center the full set on wide screens. */
+#full-photo-layout .section.compact > .media-band.wide-gallery {
+  justify-content:center;
+}
+#full-photo-layout .wide-gallery > .wide-photo {
+  display:none;
+}
+@media (min-width:1280px) {
+  #full-photo-layout .section.compact > .media-band.wide-gallery {
+    grid-template-columns:repeat(3,minmax(0,480px));
+  }
+  #full-photo-layout .wide-gallery > .wide-photo {
+    display:block;
+  }
+}
+
+#full-photo-layout :is(.hero-copy h1, .hero-location, .main-nav a, .button, .nav-photo span) {
+  font-family:inherit;
+  letter-spacing:normal;
+}
+#full-photo-layout :is(.button, .nav-photo span) {
+  font-weight:700;
+}
+
+@font-face {
+  font-family:"Janitorial Source Sans";
+  src:url("source-sans-3.woff2") format("woff2");
+  font-weight:200 900;
+  font-display:swap;
+}
+
+/* Only service and information pages. Legacy blog articles share Clean Spaces markup. */
+html:not(:has(link[rel="canonical"][href*="/blog-"])) #full-photo-layout:not(.page-blog,.page-blog-article) {
+  font-family:"Janitorial Source Sans",Tahoma,sans-serif;
+  font-weight:450;
+  font-synthesis:none;
+
+  & :is(button,input,textarea,select,.nav-photo span,.main-nav a,.button,.hero-copy h1,.hero-location) {
+    font-family:inherit;
+  }
+  & :is(h1,h2,h3,h4,.button,.card-cta,.text-link,.main-nav a,button) {
+    font-weight:680;
+    letter-spacing:normal;
+  }
+  & .hero-copy h1 .hero-location {font-weight:600}
+  & :is(.split-media > img,.about-wide-media img,.home-about-media img,.quote-picture img,.article-visual img) {
+    display:block;
+    max-width:min(100%,480px)!important;
+    height:auto!important;
+    margin-inline:auto;
+    justify-self:center;
+    object-fit:contain!important;
+  }
+  & :is(.quote-picture,.home-about-media,.about-wide-media) {align-self:center}
+  & :is(.hub-grid,.panel-grid,.service-static-grid,.city-photo-grid) {grid-auto-rows:1fr}
+  & .hub-copy {display:flex;flex-direction:column;flex:1}
+  & .hub-copy .card-cta {margin-top:auto;align-self:flex-start}
+  @media (min-width:601px) {
+    & .media-band.apartment-service-photos {
+      grid-template-columns:repeat(2,minmax(0,480px));
+      justify-content:center;
+    }
+    & .story-card:only-child {width:min(100%,530px);justify-self:center}
+    & .hub-grid > .hub-card:last-child:nth-child(odd) {grid-column:4 / span 6}
+  }
+  @media (min-width:901px) {
+    & .hub-grid:not(.commercial-property-grid) > .hub-card:first-child {grid-column:3 / span 4}
+    & .hub-grid:not(.commercial-property-grid) > .hub-card:nth-child(2) {grid-column:7 / span 4}
+    & .hub-grid:not(.commercial-property-grid) > .hub-card:nth-child(3) {grid-column:5 / span 4}
+    & .commercial-property-grid > .hub-card:last-child:nth-child(odd) {grid-column:span 4}
+  }
+
+  /* Center the final partial rows without changing the existing column counts. */
+  @media (min-width:601px) {
+    & .panel-grid {container-type:inline-size}
+    @container (width < 700px) {
+      & .panel-card:nth-child(5):last-child {position:relative;left:calc(50% + 10px)}
+    }
+    @container (700px <= width < 940px) {
+      & .panel-card:nth-child(n+4) {position:relative;left:calc(50% + 10px)}
+    }
+    @container (940px <= width < 1180px) {
+      & .panel-card:nth-child(5):last-child {position:relative;left:calc(150% + 30px)}
+    }
+    & .commercial-property-grid .hub-card {container-type:inline-size}
+    @container (width < 475px) {
+      & .hub-copy h3 {min-height:2lh}
+    }
+  }
+  @media (min-width:761px) and (max-width:1150px) {
+    & .city-photo-card:nth-child(4):last-child {grid-column:2}
+  }
+  @media (min-width:601px) and (max-width:1280px) {
+    & .service-static-grid .service-tile:nth-child(7):last-child {grid-column:2}
+  }
+  @media (min-width:1281px) {
+    & .service-static-grid .service-tile:nth-child(n+5) {position:relative;left:calc(50% + 9px)}
+  }
+}
+
+/* Keep the primary row on the live site's system font from first paint.
+   Target only the direct links so the expanded panels keep their own styles. */
+#full-photo-layout .site-header > .header-phone,
+#full-photo-layout .site-header #main-nav > a,
+#full-photo-layout .site-header #main-nav > .nav-group > a {
+  font-family:Arial,Helvetica,sans-serif;
+  letter-spacing:normal;
+  font-synthesis:weight;
+}
+#full-photo-layout .site-header #main-nav > a,
+#full-photo-layout .site-header #main-nav > .nav-group > a {
+  font-weight:700;
+}
+/* Reserve the row while the browser parses the embedded dropdowns. */
+#full-photo-layout .site-header #main-nav:not(:has(> .mobile-menu-phone)) {
+  visibility:hidden;
+}
