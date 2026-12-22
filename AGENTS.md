@@ -96,3 +96,12 @@ Center a single article card or any incomplete final row as a group on
 category and pagination pages. Keep the card dimensions and gaps used
 in full rows, and verify the alignment at each responsive breakpoint.
 
+## Photograph subjects for cleaning services
+
+Match each article to the work Paradigm Janitorial provides. Show professional
+cleaning in vacant apartments before occupancy and vacant residential properties
+for move-in and move-out work. Show apartment common areas in lobbies, corridors,
+elevators, stairwells, or shared amenities. Show large estates or luxury homes
+for estate cleaning and the relevant commercial setting for commercial cleaning.
+Use modern navy blue polos. Exclude maid uniforms and domestic housekeeping
+scenes. Paradigm does not offer routine housekeeping in occupied apartments.
